@@ -40,7 +40,7 @@
         # "HDMI-A-1,1920x1080@144,0x0,1,cm,auto"
         # "eDP-1,1920x1080@144,1920x0,1,cm,auto"
         "eDP-1,1920x1080@60,0x0,1,cm,auto"
-        "HDMI-A-1,1920x1080@120,1920x0,1,cm,auto"
+        "HDMI-A-1,1920x1080@60,1920x0,1,cm,auto"
       ];
 
       input = {
@@ -53,8 +53,13 @@
         resolve_binds_by_sym = 1;
       };
 
+      cursor = {
+        no_hardware_cursors = true;
+      };
+
       misc = {
         middle_click_paste = false;
+        vrr = 0;
       };
 
       workspace = [
@@ -66,8 +71,6 @@
         "sh -c 'sleep 5; hyprctl reload; hyprsunset &'"
         "sh -c 'awww-daemon --format xrgb & disown'"
         "sh -c 'wper &'"
-
-        "sh -c 'xrandr --output HDMI-A-1 --primary &'"
 
         "sh -c 'sleep 10; wper &'"
         "sh -c 'waybar &'"

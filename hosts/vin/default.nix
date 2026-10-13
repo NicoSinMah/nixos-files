@@ -1,9 +1,10 @@
-{ pkgs
-, inputs
-, outputs
-, lib
-, config
-, ...
+{
+  pkgs,
+  inputs,
+  outputs,
+  lib,
+  config,
+  ...
 }:
 let
   unstable = import inputs.nixpkgs-unstable {
@@ -33,12 +34,22 @@ in
   # boot.resumeDevice = "/dev/disk/by-label/swap";
   powerManagement.enable = true;
 
+  boot.extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
+  boot.kernelModules = [ "v4l2loopback" ];
+  boot.extraModprobeConfig = ''
+    options v4l2loopback exclusive_caps=1 card_label="OBS Virtual Camera"
+  '';
+
   services.logind.settings.Login = {
     HandlePowerKey = "hibernate";
     HandlePowerKeyLongPress = "poweroff";
   };
 
   networking = {
+    extraHosts = ''
+      46.101.172.11   pes6gate-ec.winning-eleven.net
+      46.101.172.11   we9stun.winning-eleven.net
+    '';
     firewall = {
       enable = false;
       allowedTCPPorts = [
@@ -63,14 +74,14 @@ in
       enable = true;
       package = pkgs.postgresql_16;
       enableTCPIP = true;
-      settings = { 
-        listen_addresses = "*"; 
-        };
+      settings = {
+        listen_addresses = "*";
+      };
       authentication = pkgs.lib.mkOverride 10 ''
         local all  all                 trust
         host  all  all  127.0.0.1/32   trust
-        '';
-      };
+      '';
+    };
     blueman.enable = true;
     gnome.gnome-keyring.enable = true;
     pulseaudio.enable = false;
@@ -98,7 +109,7 @@ in
   };
 
   programs = {
-      boosteroid = {
+    boosteroid = {
       enable = true;
       videoDecoder = "vaapi";
       extraEnv = {
@@ -145,7 +156,7 @@ in
     cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
     nvidia = {
-      open = true;
+      open = false;
       nvidiaSettings = true;
 
       modesetting.enable = true;
@@ -153,7 +164,7 @@ in
       powerManagement.enable = true;
       powerManagement.finegrained = false;
 
-      package = config.boot.kernelPackages.nvidiaPackages.latest;
+      package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
 
       prime = {
         offload.enable = false;
@@ -204,11 +215,7 @@ in
     "qtwebengine-5.15.19"
   ];
 
-  nixpkgs.overlays = [ inputs.templ.overlays.default (
-    final: prev: {
-    obs-localvocal = prev.callPackage ./overlays/obs-localvocal.nix { };
-    }
-  )];
+  nixpkgs.overlays = [ inputs.templ.overlays.default ];
 
   environment.homeBinInPath = true;
   environment.systemPackages = with pkgs; [
@@ -231,7 +238,6 @@ in
     air
     templ
     cobra-cli
-
 
     # Development
     gcc
@@ -293,7 +299,7 @@ in
     python312Packages.pip
 
     # La vida
-    unstable.heroic
+
     # stremio
     spotify
     parsec-bin
@@ -304,13 +310,17 @@ in
     google-chrome
     pulseaudio
     pavucontrol
+    unstable.heroic
     prismlauncher
     unstable.r2modman
-    # osu-lazer
+    osu-lazer
     proton-vpn
+    droidcam
     anydesk
 
     # Wine & Gaming
+    wine
+    winetricks
 
   ];
 
@@ -318,4 +328,17 @@ in
   system.autoUpgrade.allowReboot = true;
 
   system.stateVersion = "23.11";
+
+  systemd.user.services.ytm-supabase-bridge = {
+    description = "Pear Desktop to Supabase Rich Presence Bridge";
+    wantedBy = [ "default.target" ];
+
+    serviceConfig = {
+      Type = "simple";
+      WorkingDirectory = "/home/vaz/.config/ytm-supabase-bridge";
+      ExecStart = "${pkgs.nodejs}/bin/node /home/vaz/.config/ytm-supabase-bridge/index.js";
+      Restart = "always";
+      RestartSec = "10s";
+    };
+  };
 }
