@@ -1,4 +1,8 @@
-{ pkgs, ... }: {
+{ pkgs, ... }:
+let
+  pearDesktop = pkgs.callPackage ./pear-desktop.nix { };
+in
+{
   imports = [
     ./hyprland
     ./anki
@@ -12,7 +16,7 @@
     libnotify
     # rofi
     networkmanagerapplet
-    pear-desktop
+    pearDesktop
     brave
     # firefox
     playerctl

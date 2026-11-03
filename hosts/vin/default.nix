@@ -8,7 +8,7 @@
 }:
 let
   unstable = import inputs.nixpkgs-unstable {
-    system = pkgs.system;
+    system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfree = true;
   };
   sddm-theme = pkgs.fetchFromGitHub {
@@ -108,9 +108,29 @@ in
     power-profiles-daemon.enable = true;
   };
 
+  security.polkit.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-hyprland
+      xdg-desktop-portal-gtk
+    ];
+    config.hyprland = {
+      default = [ "hyprland" "gtk" ];
+    };
+  };
+
   programs = {
     boosteroid = {
       enable = true;
+      package = inputs.boosteroid.packages.${pkgs.stdenv.hostPlatform.system}.boosteroid.overrideAttrs (_: {
+        src = pkgs.fetchurl {
+          curlOpts = "--user-agent 'Mozilla/5.0'";
+          url = "https://boosteroid.com/linux/installer/boosteroid-install-x64.deb";
+          hash = "sha256-vhAIaG14o8D/26D2zd0V7b4tIAAbWZ7MtbVH7mMy/lE=";
+        };
+      });
       videoDecoder = "vaapi";
       extraEnv = {
         LIBVA_DRIVER_NAME = "radeonsi";
@@ -119,7 +139,8 @@ in
       };
     };
     coolercontrol.enable = true;
-    command-not-found.enable = true;
+    # The nixpkgs flake source does not include programs.sqlite.
+    command-not-found.enable = false;
     dconf.enable = true;
     hyprland.enable = true;
     gamemode.enable = true;
@@ -234,17 +255,12 @@ in
 
     # Go
     go
-    wgo
-    air
-    templ
-    cobra-cli
 
     # Development
     gcc
     cmake
     # godot
     scrcpy
-    simple-mtpfs
     gnumake
     linuxHeaders
     android-tools
@@ -260,22 +276,20 @@ in
     nil
     rar
     unzip
-    bruno
     postman
     openvpn
     ripgrep
     obsidian
     tree-sitter
-    texlive.combined.scheme-full
+    texliveFull
     ghostscript
     python312Packages.pylatexenc
     nixfmt
-    networkmanager-vpnc
+    networkmanager-libreswan
     wg-netmanager
 
     # Utils
     file
-    onlyoffice-desktopeditors
     # gpu-screen-recorder-gtk
     gpu-screen-recorder
 
@@ -289,10 +303,9 @@ in
 
     # Erlang
     gleam
-    elixir
+    beamPackages.elixir
 
     # de juguete
-    pnpm
     nodejs
     uv
     python3
@@ -301,10 +314,8 @@ in
     # La vida
 
     # stremio
-    spotify
     parsec-bin
     discord
-    vlc
     discord-ptb
     tidal-hifi
     google-chrome
@@ -313,16 +324,19 @@ in
     unstable.heroic
     prismlauncher
     unstable.r2modman
-    osu-lazer
-    proton-vpn
     droidcam
     anydesk
+    vesktop
 
     # Wine & Gaming
     wine
     winetricks
 
   ];
+
+  services.tailscale = {
+    enable = true;
+  };
 
   system.autoUpgrade.enable = true;
   system.autoUpgrade.allowReboot = true;
@@ -339,6 +353,21 @@ in
       ExecStart = "${pkgs.nodejs}/bin/node /home/vaz/.config/ytm-supabase-bridge/index.js";
       Restart = "always";
       RestartSec = "10s";
+    };
+  };
+  systemd.services.discord-presence-bot = {
+    description = "Discord presence bot";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+
+    serviceConfig = {
+      ExecStart = "${pkgs.nodejs_22}/bin/node index.js";
+      WorkingDirectory = "/home/vaz/workspace/vaz/discord-presence-bot";
+      EnvironmentFile = "/home/vaz/workspace/vaz/discord-presence-bot/.env";
+      User = "vaz";
+      Restart = "always";
+      RestartSec = 5;
     };
   };
 }

@@ -46,8 +46,14 @@ in
     gtk4.theme = config.gtk.theme;
   };
 
+  dconf.settings."org/gnome/desktop/interface" = {
+    color-scheme = "prefer-dark";
+    gtk-theme = config.gtk.theme.name;
+  };
+
   home = {
     pointerCursor = {
+      enable = true;
       gtk.enable = true;
       package = pkgs.catppuccin-cursors.mochaDark;
       name = "catppuccin-mocha-dark-cursors";
@@ -150,12 +156,14 @@ in
   services = {
     clipse = {
       enable = true;
-      historySize = 200;
-      imageDisplay = {
-        type = "kitty";
-        scaleX = 25;
-        scaleY = 25;
-        heightCut = 14;
+      settings = {
+        maxHistory = 200;
+        imageDisplay = {
+          type = "kitty";
+          scaleX = 25;
+          scaleY = 25;
+          heightCut = 14;
+        };
       };
     };
     activitywatch = {
