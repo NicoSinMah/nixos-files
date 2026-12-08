@@ -22,8 +22,8 @@
       workspace = "4 silent";
     }
     {
-      name = "discord";
-      "match:class" = "^(discord)$";
+      name = "vesktop";
+      "match:class" = "^(vesktop)$";
       workspace = "1 silent";
     }
     {

@@ -23,6 +23,7 @@ in
     ./hardware-configuration.nix
     ./common/users/gleipnir
     ./common/generic
+    ./asistente.nix
     inputs.home-manager.nixosModules.home-manager
     inputs.boosteroid.nixosModules.default
   ];
@@ -242,7 +243,7 @@ in
   environment.systemPackages = with pkgs; [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-    # Java Zzzz
+    # Java goty
     jdk
     jdk11
     jdk21
@@ -267,6 +268,7 @@ in
     neovim
     imagemagick
     codex
+    claude-code
     netlify-cli
 
     # Tools
@@ -280,6 +282,7 @@ in
     openvpn
     ripgrep
     obsidian
+    anki-bin
     tree-sitter
     texliveFull
     ghostscript
@@ -291,7 +294,6 @@ in
     # Utils
     file
     # gpu-screen-recorder-gtk
-    gpu-screen-recorder
 
     # owasp
     # zap
@@ -300,6 +302,7 @@ in
     # Learning
     exercism
     python313Packages.manga-ocr
+
 
     # Erlang
     gleam
@@ -314,6 +317,7 @@ in
     # La vida
 
     # stremio
+    proton-vpn
     parsec-bin
     discord
     discord-ptb

@@ -5,7 +5,6 @@ in
 {
   imports = [
     ./hyprland
-    ./anki
   ];
 
   home.packages = with pkgs; [
@@ -23,7 +22,6 @@ in
     pamixer
     noto-fonts-cjk-sans
     # redshift
-    anki-bin
     onedriver
     udiskie
     keepassxc

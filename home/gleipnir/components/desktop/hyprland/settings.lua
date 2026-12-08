@@ -222,7 +222,7 @@ hl.window_rule({
     float = true,
     workspace = "4 silent",
 })
-hl.window_rule({ name = "discord", match = { class = "^(discord)$" }, workspace = "1 silent" })
+hl.window_rule({ name = "vesktop", match = { class = "^(vesktop)$" }, workspace = "1 silent" })
 hl.window_rule({
     name = "picture-in-picture",
     match = { title = "(?i)^picture[- ]in[- ]picture" },
@@ -267,6 +267,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c 'sleep 10; monitor-change &' ")
     hl.exec_cmd("dbus-update-activation-environment --systemd HYPRLAND_INSTANCE_SIGNATURE")
     hl.exec_cmd("sh -c 'sleep 10; rclone cmount gdrive:/ ~/drive/gdrive/ &' ")
-    hl.exec_cmd("discord", { workspace = "1 silent" })
+    hl.exec_cmd("vesktop", { workspace = "1 silent" })
     hl.exec_cmd(music, { workspace = "special:music silent" })
 end)
