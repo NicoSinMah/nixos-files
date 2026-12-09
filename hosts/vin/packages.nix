@@ -1,0 +1,75 @@
+{ pkgs, inputs, ... }:
+let
+  unstable = import inputs.nixpkgs-unstable {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+  };
+in
+{
+  environment.systemPackages = with pkgs; [
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+    jdk
+    jdk11
+    jdk21
+    jdk25
+    maven
+    gradle
+    zig
+    go
+    gcc
+    cmake
+    scrcpy
+    gnumake
+    linuxHeaders
+    android-tools
+    neovim
+    imagemagick
+    codex
+    claude-code
+    netlify-cli
+    caligula
+    rclone
+    cargo
+    nil
+    rar
+    unzip
+    postman
+    openvpn
+    ripgrep
+    obsidian
+    anki-bin
+    tree-sitter
+    texliveFull
+    ghostscript
+    python312Packages.pylatexenc
+    nixfmt
+    networkmanager-libreswan
+    wg-netmanager
+    file
+    exercism
+    python313Packages.manga-ocr
+    gleam
+    beamPackages.elixir
+    nodejs
+    uv
+    python3
+    python312Packages.pip
+    proton-vpn
+    parsec-bin
+    discord
+    discord-ptb
+    tidal-hifi
+    google-chrome
+    pulseaudio
+    pavucontrol
+    unstable.heroic
+    prismlauncher
+    unstable.r2modman
+    droidcam
+    anydesk
+    vesktop
+    wine
+    winetricks
+  ];
+}
