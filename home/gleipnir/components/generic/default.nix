@@ -8,6 +8,10 @@ let
   variant = "mocha";
   accent = "mauve";
   kvantumThemePackage = pkgs.catppuccin-kvantum.override { inherit variant accent; };
+  adoCursorPackage = pkgs.runCommand "ado-setmawruu-cursor" { } ''
+    mkdir -p $out/share/icons
+    ln -s ${config.home.homeDirectory}/.local/share/ado-cursor/AdoSetmawruu $out/share/icons/AdoSetmawruu
+  '';
 in
 {
   imports = [ ../cli ];
@@ -55,9 +59,9 @@ in
     pointerCursor = {
       enable = true;
       gtk.enable = true;
-      package = pkgs.catppuccin-cursors.mochaDark;
-      name = "catppuccin-mocha-dark-cursors";
-      size = 16;
+      package = adoCursorPackage;
+      name = "AdoSetmawruu";
+      size = 48;
     };
     username = lib.mkDefault "vaz";
     homeDirectory = lib.mkDefault "/home/${config.home.username}";

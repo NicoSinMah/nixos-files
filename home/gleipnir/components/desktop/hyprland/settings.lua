@@ -10,6 +10,8 @@ hl.env("NVD_BACKEND", "direct")
 hl.env("WLR_NO_HARDWARE_CURSORS", "1")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+hl.env("XCURSOR_THEME", "AdoSetmawruu")
+hl.env("XCURSOR_SIZE", "48")
 
 hl.monitor({
     output = "eDP-1",
@@ -117,8 +119,8 @@ local function bind(key, dispatcher, options)
 end
 
 bind("RETURN", hl.dsp.exec_cmd(terminal))
-bind("SHIFT + S", hl.dsp.exec_cmd("grim -g \"$(slurp -d)\" - | wl-copy -t image/png"))
-hl.bind("PRINT", hl.dsp.exec_cmd("hyprshot -m output --freeze"))
+bind("SHIFT + S", hl.dsp.exec_cmd("grim -c -g \"$(slurp -d)\" - | wl-copy -t image/png"))
+hl.bind("PRINT", hl.dsp.exec_cmd("mkdir -p \"$HOME/Pictures/Screenshots\" && grim -c -o \"$(hyprctl monitors -j | jq -r '.[] | select(.focused == true).name')\" - | tee \"$HOME/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png\" | wl-copy -t image/png"))
 bind("P", hl.dsp.exec_cmd("rofi -show drun -icon-theme Papirus -show-icons"))
 bind("CTRL + Y", hl.dsp.exec_cmd("hyprctl dispatch exec '[workspace special:music silent] " .. music .. "'"))
 bind("B", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
@@ -248,6 +250,7 @@ hl.window_rule({ name = "boosteroid", match = { class = "^(Boosteroid)$" }, idle
 hl.window_rule({ name = "migaku", match = { class = "(?i)^brave-.*-Default" }, workspace = "special:magic silent" })
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd("hyprctl setcursor AdoSetmawruu 48")
     hl.exec_cmd("sh -c 'sleep 5; hyprctl reload; hyprsunset &' ")
     hl.exec_cmd("awww-daemon --format xrgb")
     hl.exec_cmd("wper")
